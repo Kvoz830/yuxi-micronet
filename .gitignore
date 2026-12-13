@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Portable runtime (不上传，本地便携包自带)
+runtime/
+
+# Logs
+server.log
+server.err.log
+*.log
+
+# IDE
+.idea/
+
+# Firmware backups
+firmware/bin/*.bak
+
+# OS
+Thumbs.db
+Desktop.ini

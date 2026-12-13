@@ -1,0 +1,21 @@
+{
+  "name": "比赛场地 · 单小房间 4 角区（4 节点，门口视角定位 2026-11-23）",
+  "zones": [
+    { "id": "back_left",   "name": "左后角", "grid": [0, 0, 1, 1] },
+    { "id": "back_right",  "name": "右后角", "grid": [1, 0, 1, 1] },
+    { "id": "front_left",  "name": "左前角", "grid": [0, 1, 1, 1] },
+    { "id": "front_right", "name": "右前角", "grid": [1, 1, 1, 1] }
+  ],
+  "nodes": [
+    { "id": "n1",   "zone": "front_left",  "name": "左前角节点(板载天线)", "pos": [0.5, 1.5] },
+    { "id": "ext2", "zone": "front_right", "name": "右前角节点(外置天线)", "pos": [1.5, 1.5] },
+    { "id": "ext1", "zone": "back_left",   "name": "左后角节点(外置天线)", "pos": [0.5, 0.5] },
+    { "id": "n2",   "zone": "back_right",  "name": "右后角节点(板载天线)", "pos": [1.5, 0.5] }
+  ],
+  "walls": [
+    { "between": ["back_left", "back_right"] },
+    { "between": ["back_left", "front_left"] },
+    { "between": ["back_right", "front_right"] },
+    { "between": ["front_left", "front_right"] }
+  ]
+}

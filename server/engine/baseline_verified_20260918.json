@@ -1,0 +1,28 @@
+{
+  "nodes": {
+    "n1": {
+      "me_mean": 4.2953,
+      "me_std": 0.0,
+      "ps_mean": 0.2864,
+      "ps_std": 0.0
+    },
+    "n2": {
+      "me_mean": 2.6215,
+      "me_std": 0.0,
+      "ps_mean": 0.1748,
+      "ps_std": 0.0
+    },
+    "ext1": {
+      "me_mean": 4.1491,
+      "me_std": 0.0,
+      "ps_mean": 0.2766,
+      "ps_std": 0.0
+    },
+    "ext2": {
+      "me_mean": 4.8453,
+      "me_std": 0.0,
+      "ps_mean": 0.323,
+      "ps_std": 0.0
+    }
+  }
+}

@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>RescueSense · 余息微网</title>
+  <link rel="stylesheet" href="css/style.css?v=20261123-5" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark">RS</div>
+        <div>
+          <h1>RescueSense <span>余息微网</span></h1>
+          <p>WiFi CSI 非接触式生命迹象筛查与区域监测 <span class="frontend-version">FRONTEND 2026.11.23</span></p>
+        </div>
+      </div>
+      <div class="top-status">
+        <div class="status-chip reconnecting" id="systemChip"><span class="dot"></span><span id="systemChipText">重新连接中</span></div>
+        <div class="meta"><b>数据源</b><span id="sourceLabel">--</span></div>
+        <div class="meta"><b>节点</b><span id="nodeSummary">0 / 0</span></div>
+        <div class="meta"><b>更新</b><span id="lastUpdate">--:--:--</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary-grid">
+        <article class="summary-card primary">
+          <div class="summary-label">综合生命迹象</div>
+          <div class="summary-value" id="overallStatus">未检出</div>
+          <div class="summary-sub" id="overallSub">多节点融合判断 · 粗粒度筛查</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">融合置信度</div>
+          <div class="summary-value"><span id="overallConfidence">0%</span></div>
+          <div class="summary-sub">未校准或弱证据时会自动保守输出</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">预估人数</div>
+          <div class="summary-value"><span id="peopleEstimate">0</span><small> 人</small></div>
+          <div class="summary-sub" id="peopleEstimateSub">后端融合结果，仅供救援筛查</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">有效目标</div>
+          <div class="summary-value"><span id="validTargets">0</span><small> 个</small></div>
+          <div class="summary-sub">具备可用生命体征的候选目标</div>
+        </article>
+        <article class="summary-card warning">
+          <div class="summary-label">重点区域</div>
+          <div class="summary-value"><span id="priorityZone">--</span><small id="priorityLevel"></small></div>
+          <div class="summary-sub">依据存活指数和区域概率排序</div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-label">在线节点 / 特征通道</div>
+          <div class="summary-value"><span id="onlineNodes">0</span><small id="nodeTotal"> / 0</small></div>
+          <div class="summary-sub">特征通道 <span id="aiStatus">未启用</span></div>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <div class="panel room-panel">
+          <div class="panel-head">
+            <div>
+              <h2>房间态势 / 区域人数与密度</h2>
+              <p>区域编号由后端网格布局自动映射；热区代表人员存在概率，不是精确坐标。</p>
+            </div>
+            <div class="legend">
+              <span><i class="lg normal"></i>低风险</span>
+              <span><i class="lg warning"></i>关注</span>
+              <span><i class="lg danger"></i>高风险</span>
+            </div>
+          </div>
+          <div class="room-stage">
+            <div class="room-wrap">
+              <div class="room-scale" id="roomScale">
+                <div class="square-room" id="squareRoom">
+                  <div class="room-floor">
+                    <div class="zone z-a" data-zone="A"><span>A 区</span><b class="zone-count">0</b></div>
+                    <div class="zone z-b" data-zone="B"><span>B 区</span><b class="zone-count">0</b></div>
+                    <div class="zone z-c" data-zone="C"><span>C 区</span><b class="zone-count">0</b></div>
+                    <div class="zone z-d" data-zone="D"><span>D 区</span><b class="zone-count">0</b></div>
+                    <div id="zoneHeatLayer" class="zone-heat-layer"></div>
+                  </div>
+                  <div id="nodePins" class="node-pins"></div>
+                </div>
+              </div>
+              <div class="room-caption">色块表示区域是否检出人员及检出人数，位置为区域级判断，不表示精确坐标。</div>
+            </div>
+            <div class="room-side-info">
+              <div class="zone-result">
+                <span class="eyebrow">当前区域判断</span>
+                <strong id="zoneResult">等待实时数据</strong>
+                <p id="fusionSupport">等待节点数据</p>
+              </div>
+              <div>
+                <div class="prob-list-head"><span>区域</span><span class="zone-count-col">人数</span><span>密度</span><span class="zone-prob-col">概率</span></div>
+                <div class="prob-list" id="zoneProbList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel people-panel">
+          <div class="panel-head">
+            <div><h2>候选人员生命体征</h2><p>区域判断与存在概率来自区域占用估计；呼吸和心率来自对应区域融合值。</p></div>
+            <span class="live-badge" id="dataBadge">WAIT</span>
+          </div>
+          <div class="people-list" id="peopleList">
+            <div class="empty-state">等待实时数据</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-grid charts-row">
+        <div class="panel signal-panel">
+          <div class="panel-head">
+            <div><h2>生命体征趋势</h2><p id="trendTitle">等待有效目标</p></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>融合呼吸率历史（BPM）</span><b id="breathNow">--</b></div>
+            <canvas id="breathChart" width="900" height="176"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">
+              <span class="chart-title-left">心率节律示意<span class="chart-flag" title="波形由后端心率按标准 PQRST 模板合成，节拍随实时心率变化；非 CSI 实测心电信号">派生波形</span></span>
+              <b id="heartStripNow">--</b>
+            </div>
+            <canvas id="heartStripChart" width="900" height="176"></canvas>
+            <div class="chart-foot">节拍取自后端心率估计，波形形态由模板合成；表达心跳节奏，不代表实测心电电信号。</div>
+          </div>
+        </div>
+        <div class="panel events-panel">
+          <div class="panel-head"><div><h2>实时事件</h2><p>后端告警与状态变化，不生成前端模拟事件。</p></div></div>
+          <div class="events" id="events"></div>
+        </div>
+      </section>
+
+      <section class="panel nodes-panel">
+        <div class="panel-head">
+          <div><h2>感知节点状态</h2><p>节点在线、在场判断、信号指标与区域体征；点击箭头查看关联人员和历史曲线。</p></div>
+        </div>
+        <div class="node-grid" id="nodeGrid"></div>
+        <div class="node-detail-modal" id="nodeDetailModal" hidden></div>
+      </section>
+
+      <section class="lower-grid">
+        <div class="panel insight-panel">
+          <div class="panel-head"><div><h2>综合判断</h2><p>由后端救援评分和区域状态生成</p></div></div>
+          <div class="decision-box">
+            <div class="decision-icon">!</div>
+            <div><strong id="insightTitle">等待实时态势</strong><p id="insightText">系统正在等待节点数据。</p></div>
+          </div>
+          <div class="metrics-row">
+            <div><span>融合一致性</span><b id="consistencyMetric">0%</b></div>
+            <div><span>有效目标</span><b id="validTargetMetric">0</b></div>
+            <div><span>具备体征目标</span><b id="measuredTargetMetric">0</b></div>
+          </div>
+          <div class="notice">页面只展示后端融合输出。区域内人员判断、呼吸率与心率为 CSI 估计值，非医疗级测量，不替代专业生命探测设备。心率节律波形为派生示意：节拍来自后端心率估计，波形形态按标准模板合成，不代表实测心电电信号。</div>
+        </div>
+        <div class="panel health-panel">
+          <div class="panel-head"><div><h2>系统健康</h2><p>实时通道和后端运行状态</p></div></div>
+          <div class="health-list" id="healthList"></div>
+        </div>
+        <div class="panel api-panel">
+          <div class="panel-head"><div><h2>数据使用说明</h2><p>仅展示去标识化融合结果</p></div></div>
+          <div class="api-box">
+            <p>页面仅展示经过后端处理的区域态势和生命体征结果，不展示设备地址、网络标识与原始 CSI 数据。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="js/data-adapter.js?v=20261123-5"></script>
+  <script src="js/app.js?v=20261123-5"></script>
+</body>
+</html>

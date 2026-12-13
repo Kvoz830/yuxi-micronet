@@ -1,0 +1,51 @@
+# ============================================================================
+# sensing-bridge.service — Jetson Nano 上的感知桥接服务
+#
+# 部署步骤（在 Nano 上以 jetson 用户为例）：
+#   1. sudo mkdir -p /opt/sensing-bridge
+#   2. sudo chown jetson:jetson /opt/sensing-bridge
+#   3. scp sensing_bridge.py jetson@<nano>:/opt/sensing-bridge/
+#   4. sudo cp sensing-bridge.service /etc/systemd/system/
+#   5. sudo systemctl daemon-reload
+#   6. sudo systemctl enable --now sensing-bridge
+#   7. 查看日志：journalctl -u sensing-bridge -f
+#
+# 如默认用户/路径不同，请同步修改下方 User / Group / WorkingDirectory / ExecStart。
+# ============================================================================
+
+[Unit]
+Description=Sensing Bridge (UDP->WebSocket) for ESP32-S3 CSI nodes
+Documentation=file:///opt/sensing-bridge/sensing_bridge.py
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jetson
+Group=jetson
+WorkingDirectory=/opt/sensing-bridge
+
+# 尽力安装 websockets 依赖：已安装则秒过；失败不阻断启动（前导 - 表示忽略错误）
+ExecStartPre=-/usr/bin/python3 -m pip install websockets
+
+ExecStart=/usr/bin/python3 /opt/sensing-bridge/sensing_bridge.py
+
+# 失败自动重启
+Restart=on-failure
+RestartSec=3
+
+# 立即刷新日志到 journal，避免 asyncio stdout 缓冲延迟
+Environment=PYTHONUNBUFFERED=1
+
+# 可选：通过环境变量覆盖默认端口（与脚本内默认值一致，按需启用）
+#Environment=UDP_PORT=5005
+#Environment=WEBSOCKET_PORT=8765
+#Environment=HTTP_PORT=8766
+#Environment=LOG_LEVEL=INFO
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sensing-bridge
+
+[Install]
+WantedBy=multi-user.target
